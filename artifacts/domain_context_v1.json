@@ -1,0 +1,61 @@
+{
+  "artifact_type": "domain_context",
+  "version": "1.0",
+  "domain": "European hospital medical rostering (EWTD-compliant shift scheduling)",
+  "key_findings": [
+    "EWTD 2003/88/EC caps average working hours at 48 h/week, measured over a 26-week reference period \u2014 not per individual week, so some weeks can exceed 48 h provided the average holds.",
+    "Minimum 11 hours CONTINUOUS rest is mandatory in every 24-hour period; this cannot be opted out of. A 24-hour shift therefore legally requires the next ~11 h to be rest, making back-to-back 24-hour days impossible.",
+    "Minimum 24 hours uninterrupted rest per 7-day period (or 48 h per 14-day period) must be guaranteed.",
+    "Workers must receive at least 20 minutes break for every 6 consecutive hours of work \u2014 must be surfaced as a reminder/note in the roster UI.",
+    "European Court of Justice ruling: ALL on-call time (active or inactive/sleeping) counts as working time. Passive on-call at hospital = full hours logged.",
+    "Individual workers may sign an opt-out from the 48 h/week cap (Article 22), but rest-period minimums remain non-negotiable. The roster tool should flag opt-out status per staff member.",
+    "After a 24-hour shift, the earliest legal return to duty is 11 hours later; after a 12-hour night shift (9 pm\u20139 am), the soonest next shift start is 9 pm the same evening \u2014 roster logic must enforce this gap.",
+    "Many jurisdictions (Ireland HSE Circular 028-2017, NHS England) prohibit rostering a doctor to work a split shift on the same calendar day; sub-divided day portions (9\u201313, 13\u201317, 17\u201321) must be assigned to different staff members.",
+    "Bank/public holiday shifts must be allocated fairly across the team; unequal distribution is a common grievance and can trigger employment tribunal claims \u2014 a running tally per staff member is best practice.",
+    "Reference-period maths: 48 h \u00d7 26 weeks = 1,248 max hours per period. A 12-hour shift doctor working 4 shifts/week = 48 h exactly on-limit. Any additional duties push them over \u2014 the tool must aggregate and warn.",
+    "Compensatory rest: if minimum daily/weekly rest is missed (e.g. due to an emergency extension), equivalent compensatory rest must be scheduled at the next opportunity \u2014 the tool should flag this as a debt.",
+    "UK post-Brexit note: The Working Time Regulations 1998 (SI 1998/1833) mirrors EWTD and remains in force; NHS junior-doctor contract (2016 BMA/NHSE agreement) adds further safeguards (e.g. maximum 72 h in any 168-hour rolling window for trainees).",
+    "Ireland NCHDs (Non-Consultant Hospital Doctors): HSE Circular 028-2017 specifically prohibits split shifts and requires a handover period between shifts that counts as working time.",
+    "Public holidays vary by country (Ireland: 10/year; UK: 8/year; Germany: 9\u201313 depending on Bundesland; France: 11/year) \u2014 the tool must allow country/region selection or manual holiday input."
+  ],
+  "market_context": "Hospital rostering is a mature, heavily regulated niche. Large NHS trusts and European hospital groups use enterprise platforms (Allocate HealthRoster, Patchwork, PDC). Smaller departments, GP practices, and private clinics often rely on spreadsheets or lightweight SaaS tools. There is clear demand for a free, offline-capable, single-page tool that does EWTD compliance checking without vendor lock-in or subscription fees \u2014 the proposed tool fills this gap directly.",
+  "regulations": [
+    "EU Directive 2003/88/EC \u2014 European Working Time Directive (core regulation)",
+    "European Court of Justice ruling C-303/98 (SIMAP) and C-151/02 (Jaeger): on-call time at hospital = working time",
+    "UK Working Time Regulations 1998 (SI 1998/1833) \u2014 domestic implementation post-Brexit",
+    "NHS England Junior Doctor Contract 2016 (BMA/NHSE): max 72 h in any 168-hour rolling window; 8-hour minimum rest between shifts; guardian of safe working hours",
+    "Ireland HSE Circular HR028-2017: EWTD compliance guidance for NCHDs; bans split shifts; mandates handover time counts as working time",
+    "EU Charter of Fundamental Rights Article 31(2): right to limitation of maximum working hours",
+    "Individual employer collective agreements (CBA/Tarifvertrag in Germany, etc.) may set stricter local limits \u2014 the tool should allow custom hour caps per staff member"
+  ],
+  "terminology": {
+    "EWTD": "European Working Time Directive (2003/88/EC) \u2014 sets maximum hours and minimum rest for all EU workers including doctors",
+    "Reference period": "The averaging window (26 weeks for doctors in training) over which the 48 h/week cap is calculated",
+    "Compensatory rest": "Equivalent rest owed to a worker when minimum daily or weekly rest was not achieved; must be scheduled at the earliest opportunity",
+    "Opt-out": "Individual written agreement allowing a worker to exceed the 48 h/week average; cannot waive rest-period rights",
+    "On-call": "Period when a worker must be available at the workplace; counts as full working time under SIMAP/Jaeger rulings",
+    "Duty period": "The total continuous span from shift start to shift end, including handover",
+    "Handover": "Time at shift boundaries for clinical handover; counts as working time",
+    "NCHD": "Non-Consultant Hospital Doctor (Ireland) \u2014 the grade most affected by EWTD rostering constraints",
+    "Rota": "British/Irish term for a staff rotation schedule (equivalent to 'roster')",
+    "New Deal": "UK-specific pre-EWTD contract limiting junior doctor hours; largely superseded by EWTD but still referenced in legacy NHS contracts",
+    "Guardian of Safe Working Hours": "NHS England role (or nominated person) responsible for monitoring EWTD compliance in a trust",
+    "Split shift": "Two separate duty periods in one calendar day separated by a break \u2014 prohibited for NCHDs under Irish HSE rules",
+    "24-hour shift": "A continuous duty period from midnight to midnight (or a fixed 24-hour window); requires minimum 11 h compensatory rest immediately after",
+    "Rolling reference": "Some organisations calculate the 48 h average on a rolling 26-week window rather than fixed blocks \u2014 affects how overtime is detected"
+  },
+  "key_players": [
+    "Allocate Software / HealthRoster (UK/Europe market leader for NHS e-rostering)",
+    "Patchwork Health (NHS rota, leave, and locum management SaaS)",
+    "Rotageek (cloud-based healthcare rota optimisation)",
+    "HealthRota (e-rostering and job planning for NHS)",
+    "PDC A/S (Scandinavian healthcare roster management, 30+ years)",
+    "MedModus (healthcare rostering system)",
+    "RotaManager (generic rota tool with medical module)",
+    "RotaCloud (SME-focused healthcare scheduling)",
+    "BMA (British Medical Association \u2014 publishes EWTD guidance and opt-out templates)",
+    "HSE Ireland (publishes NCHD EWTD compliance circulars and monitoring)",
+    "NHS Employers (publishes 'Rota Rules at a Glance' reference card used by rota coordinators)"
+  ],
+  "researcher_notes": "1. The tool must implement hard constraint checks: (a) \u226511 h gap between end of one shift and start of next; (b) \u226524 h rest in any 7-day window; (c) running weekly average \u226448 h over the configurable reference period; (d) no same-day split shifts unless explicitly overridden. 2. Public holiday calendars: build a bundled dataset for at least Ireland, UK, Germany, France, and allow manual override \u2014 using a hardcoded list for a given year is acceptable for a static HTML tool; consider the Nager.Date open API for dynamic lookups if a fetch is acceptable. 3. The '24-hour shift' pattern (midnight\u2013midnight) mathematically prevents scheduling that doctor again until 11 am the next day \u2014 the UI should visually block this. 4. For the sub-divided day-shift option (9\u201313, 13\u201317, 17\u201321), each 4-hour slot to a different doctor is the only EWTD-safe split; this is already standard in ED and ICU rosters. 5. Fair-distribution logic for nights/weekends/bank holidays is a legal expectation even where not explicitly mandated \u2014 include a balance summary table. 6. No authoritative pan-European 2025/2026 revision to EWTD core hours rules was found; the 2003 directive remains the operative text. Post-Brexit UK mirrors it domestically."
+}

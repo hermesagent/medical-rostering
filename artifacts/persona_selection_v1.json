@@ -1,0 +1,15 @@
+{
+  "artifact_type": "persona_selection",
+  "version": "1.0",
+  "selected_personas": [
+    "domain_researcher",
+    "ux_designer",
+    "data_modeler"
+  ],
+  "rationale": {
+    "domain_researcher": "The brief explicitly requires European Working Time Directive (EWTD) compliance in a medical/healthcare context \u2014 specific regulations, rest period rules, and shift hour limits must be correctly interpreted before architecture decisions are made.",
+    "ux_designer": "Primary users are medical administrators and clinical staff (non-developers) who must configure complex rosters, staff constraints, and shift patterns \u2014 intuitive UI flows and clear calendar interactions are essential.",
+    "data_modeler": "The tool requires modelling non-trivial relationships between staff availability/limitations, multiple shift types (24h, day/night, split portions), public holiday calendars, rest-day rules, and EWTD compliance thresholds \u2014 all within in-memory JS state."
+  },
+  "coordinator_notes": "Build a fully self-contained static HTML/CSS/JS single-page application for medical roster generation. The domain_researcher must produce EWTD compliance rules (max weekly hours, minimum rest periods, night shift caps) before the architect finalises the scheduling logic. The data_modeler should define the in-memory data structures for staff, shifts, constraints, and calendar state. The ux_designer should prioritise a calendar-centric layout with clear staff/shift assignment flows. No backend, auth, or external dependencies \u2014 everything runs client-side. Keep the UI approachable for clinical administrators who are not technical users."
+}

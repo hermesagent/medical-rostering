@@ -1,0 +1,154 @@
+{
+  "artifact_type": "ux_spec",
+  "version": "1.0",
+  "target_users": [
+    {
+      "name": "Rota Administrator",
+      "description": "A ward manager, senior nurse, or departmental administrator responsible for producing compliant medical rosters for their team. Typically non-technical, works in a busy NHS or similar healthcare environment, and needs to produce rosters quickly and accurately. Uses the tool periodically (weekly or monthly) to schedule shifts for up to 50 staff members.",
+      "goals": [
+        "Produce a legally compliant (EWTD) roster for the upcoming period without manual spreadsheet work",
+        "Quickly add, edit, or remove staff members and update their individual constraints",
+        "Select the correct shift type (24-hour rolling, 12-hour day/night, or sub-divided day) for the roster period",
+        "Identify and resolve any EWTD violations before finalising the roster",
+        "Export or print the completed roster for distribution to staff",
+        "Return to the tool in a future session without having to re-enter all staff data"
+      ],
+      "pain_points": [
+        "Manually tracking EWTD compliance across many staff members is error-prone and time-consuming",
+        "Managing individual staff leave, absences, and shift restrictions in a spreadsheet is fragile",
+        "Printing or sharing rosters from spreadsheets results in formatting issues",
+        "Having to re-enter staff configurations every time a new roster is needed",
+        "Uncertainty about whether a generated roster is legally compliant without a specialist to check it"
+      ]
+    },
+    {
+      "name": "First-Time Roster Creator",
+      "description": "A clinician or administrator who has never used this tool before and needs to produce a roster from scratch. May be unfamiliar with EWTD rules in detail. Relies entirely on in-page instructions to understand how to configure the tool and generate a valid roster.",
+      "goals": [
+        "Understand how to use the tool without reading any external documentation",
+        "Enter staff details and constraints guided by clear in-page prompts",
+        "Generate a first compliant roster within a single session",
+        "Understand what any flagged violations mean and how to fix them"
+      ],
+      "pain_points": [
+        "Confused by unfamiliar EWTD terminology (reference period, minimum rest, WTD opt-out)",
+        "Unsure which shift type to choose and what the implications are",
+        "No fallback support available \u2014 tool must be fully self-explanatory",
+        "Risk of generating an invalid roster without realising it"
+      ]
+    },
+    {
+      "name": "Department Head / Approver",
+      "description": "A clinical lead or department head who reviews the generated roster for fairness, coverage, and compliance before it is distributed. Uses the tool in read-only or review mode \u2014 primarily interacts with the calendar view and exported output rather than configuring staff data.",
+      "goals": [
+        "Quickly scan the calendar view to verify adequate staffing on each day",
+        "Confirm zero EWTD violations are present before approving",
+        "Export or print the roster to share with staff or file for audit purposes",
+        "Navigate forward and backward across months to review the full reference period"
+      ],
+      "pain_points": [
+        "Difficulty identifying gaps or over-staffing at a glance",
+        "No clear visual distinction between shift types, public holidays, and rest days in dense calendar layouts",
+        "Exported documents losing colour coding or notes when printed"
+      ]
+    }
+  ],
+  "key_flows": [
+    {
+      "name": "First-Time Setup: Configure Staff and Generate Roster",
+      "steps": [
+        "User opens the single HTML file in their browser",
+        "In-page instructions section is immediately visible and explains the three-step workflow: configure staff \u2192 set roster parameters \u2192 generate and review",
+        "User selects the target region for public holidays from a dropdown (defaulting to England and Wales)",
+        "User opens the Staff Configuration panel and clicks 'Add Staff Member'",
+        "User enters staff member name, contracted hours per week, and any shift-type restrictions",
+        "User optionally adds absence or leave dates for that staff member using a date picker",
+        "User repeats for all staff members (up to 50); changes save automatically to localStorage",
+        "User navigates to the Roster Settings panel and selects the shift type (24-hour rolling, 12-hour day/night split, or sub-divided day portions)",
+        "User optionally enables rest-day logic and configures rest criteria (e.g. rest day after night shift, maximum consecutive shifts)",
+        "User selects the roster start month and reference period",
+        "User clicks 'Generate Roster'",
+        "Tool produces the roster within 5 seconds and displays it in the calendar view",
+        "Any EWTD violations are shown in a prominent violations panel listing each breach with staff name, date, and rule violated",
+        "User resolves violations by adjusting staff constraints or shift assignments and regenerates",
+        "User confirms zero violations and proceeds to export"
+      ],
+      "notes": "The in-page instructions must guide a user through this entire flow without external help. Autosave to localStorage should happen silently after each staff edit so no data is lost if the browser is closed."
+    },
+    {
+      "name": "Edit Staff Constraints and Regenerate",
+      "steps": [
+        "User returns to the tool in a new browser session; staff list and roster config are restored from localStorage automatically",
+        "User opens the Staff Configuration panel and selects the staff member to update",
+        "User edits absence dates, contracted hours, or shift restrictions inline without a page reload",
+        "Changes are saved to localStorage on blur or confirmation",
+        "User clicks 'Regenerate Roster' to apply updated constraints",
+        "Updated calendar view reflects the changes; violations panel refreshes"
+      ],
+      "notes": "Editing must be non-destructive \u2014 regenerating should not discard manual overrides already applied to other staff members unless constraints make them invalid."
+    },
+    {
+      "name": "Review Roster on Calendar and Navigate Months",
+      "steps": [
+        "User views the monthly calendar displaying each day with assigned staff names and shift types colour-coded by type",
+        "Weekends are visually distinct; public holidays are marked with a holiday label and treated as non-working or flagged",
+        "User clicks the back/forward navigation arrows to move between calendar months",
+        "User hovers or taps a calendar cell to see a tooltip with full shift details for that day and staff member",
+        "User reviews the EWTD summary panel showing aggregate hours per staff member over the reference period"
+      ],
+      "notes": "The calendar must support at least one full calendar month in view at a time. Navigation should be instantaneous (client-side state only)."
+    },
+    {
+      "name": "Export and Print Roster",
+      "steps": [
+        "User clicks the 'Export' button in the toolbar",
+        "A dropdown offers two options: 'Print to PDF' (triggers browser print dialog) and 'Download CSV'",
+        "For Print to PDF: a print-optimised stylesheet is applied that preserves colour coding and removes navigation chrome; browser print dialog opens",
+        "For Download CSV: a client-side CSV is generated with columns for date, day of week, staff name, shift type, start time, end time, and hours; file download is triggered",
+        "Exported output includes all visible months or the full reference period"
+      ],
+      "notes": "Print styles must ensure colour coding (shift types, violations, public holidays) survives print-to-PDF. CSV must include enough columns to be useful for payroll or audit purposes."
+    },
+    {
+      "name": "EWTD Violation Review and Resolution",
+      "steps": [
+        "After roster generation, the violations panel lists each breach grouped by staff member",
+        "Each violation entry shows: staff name, date(s) affected, rule breached (e.g. 'Minimum 11-hour rest not met between shift on 03 Apr and shift on 04 Apr'), and severity (warning vs. hard breach)",
+        "User clicks a violation entry to jump to the relevant date in the calendar view, which highlights the affected cells",
+        "User manually overrides a shift assignment on a specific day by clicking the calendar cell and selecting an alternative or removing the assignment",
+        "User clicks 'Re-check Compliance' to validate the change without full regeneration",
+        "Violations panel updates; resolved violations are removed"
+      ],
+      "notes": "Violations must reference the specific EWTD rule (48-hour weekly average, 11-hour minimum rest, 20-minute break, one rest day per week). Hard breaches should be visually distinguished from advisory warnings."
+    }
+  ],
+  "ui_patterns": [
+    "Single-page layout with a persistent top navigation bar containing: app title, region selector, 'Generate Roster' CTA button, and 'Export' dropdown",
+    "Two-column layout on desktop: left sidebar (\u2248300px) for Staff Configuration and Roster Settings panels; right main area for the Calendar View and Violations Panel",
+    "Collapsible accordion panels in the sidebar (Staff Configuration, Roster Settings, Instructions) to manage vertical space",
+    "Staff list rendered as an editable card list \u2014 each card shows name, contracted hours, and a badge count of active constraints; clicking a card expands an inline edit form (no modal)",
+    "Inline date-range pickers for absence/leave periods within each staff card; multi-select for shift-type restrictions using checkbox toggles",
+    "Monthly calendar grid (7 columns \u00d7 5\u20136 rows) where each cell contains a compact list of assigned staff with colour-coded shift type pills",
+    "Shift type colour coding: 24-hour rolling = deep blue, 12-hour day = amber, 12-hour night = indigo, sub-divided portions = distinct tints of teal (morning/afternoon/evening)",
+    "Public holidays: cell background tinted light red with a small 'PH' badge; weekends: light grey background",
+    "Violations panel below the calendar (or in a slide-up drawer on smaller screens) using a red/amber alert style with expandable rows per violation",
+    "Sticky 'Generate Roster' and 'Export' buttons visible at all times without scrolling on standard desktop viewport (1280px wide)",
+    "Tooltip on calendar cell hover showing full shift details in a lightweight popover (no library required \u2014 pure CSS/JS)",
+    "In-page Instructions section rendered as a numbered step-by-step guide in a collapsible panel, always accessible from the sidebar",
+    "Toast notifications for autosave confirmations ('Staff list saved') and non-blocking success states ('Roster generated \u2014 0 violations found')",
+    "Print stylesheet that hides sidebar, navigation, and violation panel chrome, and renders a clean full-width calendar grid suitable for A4 landscape PDF"
+  ],
+  "accessibility_requirements": [
+    "All interactive controls (buttons, inputs, date pickers, dropdowns) must be keyboard-navigable using Tab, Enter, and Space",
+    "Calendar cells must be reachable and activatable via keyboard; arrow key navigation within the calendar grid is recommended",
+    "Colour coding must not be the sole indicator of information \u2014 shift type labels (text abbreviations) must accompany colour pills for colour-blind users",
+    "Violations panel entries must use ARIA role='alert' or aria-live='polite' so screen readers announce new violations after roster generation",
+    "All form inputs must have visible labels \u2014 placeholder text alone is not sufficient",
+    "Minimum contrast ratio of 4.5:1 for all body text against background colours (WCAG AA)",
+    "Tooltip popovers must be accessible via keyboard focus (not hover-only) and dismissible with Escape",
+    "The export/print function must not rely solely on icon-only buttons \u2014 text labels must accompany icons",
+    "Focus must be managed programmatically when inline edit forms open and close within staff cards",
+    "The tool must not use colour combinations that fail for deuteranopia or protanopia \u2014 test shift type palette against common colour blindness simulations"
+  ],
+  "designer_notes": "This tool is used in high-stakes, time-pressured environments by users who are expert clinicians but not necessarily technical. The UX must therefore prioritise clarity and error prevention over visual richness. The most important single action \u2014 generating the roster \u2014 should be the most visually prominent element on screen at all times. EWTD compliance is a legal requirement, so violations must never be easy to overlook: use red colouring, bold text, and a persistent violation count badge on the panel header. Because the deliverable is a single HTML file with no build pipeline, all UI components must be implemented with vanilla JS and CSS only \u2014 avoid patterns that would normally depend on a component library (e.g. complex drag-and-drop reordering). If drag-and-drop for shift reassignment is desired in a future iteration, it should be scoped out of v1.0 to manage implementation complexity. LocalStorage persistence should be transparent to the user \u2014 autosave silently, but surface a visible 'Last saved: [time]' indicator so users trust their data is not lost. For the calendar, prioritise legibility at the cell level over decorative design: small font sizes in a dense grid are acceptable only if the tooltip/popover provides the full detail on demand. The in-page instructions should be written for a user who has never heard of EWTD \u2014 define terms inline rather than assuming knowledge. Given the offline-only constraint, all public holiday data for England/Wales (and any other bundled regions) must be hardcoded for a reasonable future horizon (at minimum the next 3 years from the tool release date)."
+}

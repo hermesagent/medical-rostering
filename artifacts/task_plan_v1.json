@@ -1,0 +1,591 @@
+{
+  "artifact_type": "task_plan",
+  "version": "1.0",
+  "title": "Medical Rostering Tool \u2014 Implementation Phase Task Plan",
+  "rationale": "This plan decomposes the delivery of a fully self-contained, EWTD-compliant medical rostering single-page HTML application into discrete, role-assigned tasks. Tasks are ordered to allow parallel workstreams where possible while respecting hard dependencies such as data-model definition before UI and algorithm implementation, and algorithm completion before QA validation. All tasks respect the core constraints: no external dependencies, no backend, localStorage-only persistence, and a single HTML file deliverable.",
+  "tasks": [
+    {
+      "id": "plan-task-1",
+      "task_type": "architecture_design",
+      "objective": "Define the complete in-file architecture: module boundaries (data model, UI layer, roster engine, EWTD checker, export module), localStorage schema, and event-flow design. Produce a written design document that all subsequent implementation tasks use as the single source of truth.",
+      "assigned_role": "engineering",
+      "dependency_ids": [],
+      "priority": 10,
+      "constraints": {
+        "output_format": "inline documentation / comments within architecture sketch file",
+        "no_external_deps": true
+      },
+      "artifact_targets": [
+        "architecture_design_doc"
+      ]
+    },
+    {
+      "id": "plan-task-2",
+      "task_type": "data_model_definition",
+      "objective": "Define and document the canonical JavaScript data structures for: staff members (name, constraints, absences, role, max hours), shift configurations (type enum: 24h-rolling | 12h-split | sub-divided, time ranges), roster entries, public holiday records, EWTD violation records, and the top-level application state object that is serialised to localStorage.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-1"
+      ],
+      "priority": 20,
+      "constraints": {
+        "serialisable_to_json": true,
+        "must_support_localstorage_roundtrip": true
+      },
+      "artifact_targets": [
+        "data_model_spec"
+      ]
+    },
+    {
+      "id": "plan-task-3",
+      "task_type": "public_holiday_data_bundling",
+      "objective": "Research and compile static public holiday data for all supported regions (at minimum: England/Wales, Scotland, Northern Ireland, Republic of Ireland) covering a rolling 3-year window. Encode the data as a self-contained JavaScript constant object within the HTML file. Verify completeness and accuracy against official government sources.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 30,
+      "constraints": {
+        "no_external_api_calls": true,
+        "bundled_statically": true,
+        "regions_minimum": [
+          "England/Wales",
+          "Scotland",
+          "Northern Ireland",
+          "Republic of Ireland"
+        ]
+      },
+      "artifact_targets": [
+        "bundled_holiday_data_module"
+      ]
+    },
+    {
+      "id": "plan-task-4",
+      "task_type": "html_css_skeleton",
+      "objective": "Implement the static HTML/CSS skeleton of the single-page application. This includes: semantic page structure (header, main panels, modal dialogs), a CSS design system (colour palette, typography, grid/flex layout, responsive breakpoints for print media), navigation chrome, and placeholder sections for each major UI panel. All styles must be inlined in a <style> block. No root-relative paths.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-1"
+      ],
+      "priority": 25,
+      "constraints": {
+        "no_external_css": true,
+        "no_root_relative_paths": true,
+        "browser_targets": [
+          "Chrome stable",
+          "Firefox stable",
+          "Edge stable"
+        ]
+      },
+      "artifact_targets": [
+        "html_css_skeleton"
+      ]
+    },
+    {
+      "id": "plan-task-5",
+      "task_type": "localstorage_persistence_module",
+      "objective": "Implement the localStorage persistence layer: serialise/deserialise full application state (staff list, shift config, roster data, region setting) on every state change. Implement versioned schema migration so future schema changes do not break existing stored data. Provide clear error handling if storage is unavailable or corrupted.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 30,
+      "constraints": {
+        "no_external_storage": true,
+        "no_personal_data_transmission": true,
+        "schema_versioning": true
+      },
+      "artifact_targets": [
+        "localstorage_module"
+      ]
+    },
+    {
+      "id": "plan-task-6",
+      "task_type": "staff_management_ui",
+      "objective": "Implement the staff management UI panel: an interactive table listing all staff with inline add/edit/remove controls (no page reload). Each staff entry must support: name, role, maximum contracted hours, absence date ranges, shift-type restrictions (24h / 12h / sub-divided), and arbitrary leave periods. Changes must persist immediately via the localStorage module.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2",
+        "plan-task-4",
+        "plan-task-5"
+      ],
+      "priority": 40,
+      "constraints": {
+        "no_page_reload_on_crud": true,
+        "immediate_persistence": true
+      },
+      "artifact_targets": [
+        "staff_management_ui_component"
+      ]
+    },
+    {
+      "id": "plan-task-7",
+      "task_type": "shift_configuration_ui",
+      "objective": "Implement the shift configuration panel allowing administrators to select and configure all three shift types: (1) 24-hour rolling shift, (2) 12-hour day/night split (day 09:00\u201321:00, night 21:00\u201309:00), and (3) sub-divided day portions (09:00\u201313:00, 13:00\u201317:00, 17:00\u201321:00). Include controls for rest-day logic toggle and configurable criteria (post-night-shift recovery period, consecutive-shift limit). Persist configuration via localStorage.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2",
+        "plan-task-4",
+        "plan-task-5"
+      ],
+      "priority": 40,
+      "constraints": {
+        "all_three_shift_types_required": true,
+        "rest_day_toggle_required": true
+      },
+      "artifact_targets": [
+        "shift_config_ui_component"
+      ]
+    },
+    {
+      "id": "plan-task-8",
+      "task_type": "calendar_view_implementation",
+      "objective": "Implement the full monthly calendar view component: render a navigable month-grid (forward/backward navigation), visually distinguish weekdays, weekends, and bundled public holidays, and render assigned roster shifts per cell per staff member. The calendar must handle month boundaries, variable month lengths, and leap years correctly. Public holidays must be sourced exclusively from the bundled static dataset.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3",
+        "plan-task-4"
+      ],
+      "priority": 45,
+      "constraints": {
+        "navigation": "month-by-month forward and backward",
+        "holiday_source": "bundled static only",
+        "min_span": "one full calendar month"
+      },
+      "artifact_targets": [
+        "calendar_view_component"
+      ]
+    },
+    {
+      "id": "plan-task-9",
+      "task_type": "ewtd_compliance_engine",
+      "objective": "Implement the EWTD compliance checking engine as a pure function module. It must evaluate a proposed roster against all mandatory rules: (1) maximum 48-hour average working week over the 17-week reference period, (2) minimum 11-hour rest between consecutive shifts, (3) minimum 20-minute in-shift break, (4) at least one rest day per 7-day period. Return a structured list of all violations, each identifying the specific rule breached, the staff member, and the date/shift pair involved.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 40,
+      "constraints": {
+        "pure_function": true,
+        "violation_format": "structured with rule id, staff member, date, shift references",
+        "reference_period_weeks": 17
+      },
+      "artifact_targets": [
+        "ewtd_compliance_engine_module"
+      ]
+    },
+    {
+      "id": "plan-task-10",
+      "task_type": "roster_generation_algorithm",
+      "objective": "Implement the core roster generation algorithm. Given the staff list, shift configuration, public holidays, and per-member constraints, produce a valid roster for the selected month/period. The algorithm must: respect all per-member availability constraints and absence periods, honour shift-type restrictions, apply optional rest-day logic when enabled, integrate EWTD compliance checking (flagging or avoiding violations), and complete within 5 seconds for up to 50 staff over a 17-week reference period.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2",
+        "plan-task-3",
+        "plan-task-9"
+      ],
+      "priority": 50,
+      "constraints": {
+        "max_runtime_ms": 5000,
+        "max_staff": 50,
+        "max_weeks": 17,
+        "must_integrate_ewtd_engine": true,
+        "must_respect_absences": true
+      },
+      "artifact_targets": [
+        "roster_generation_module"
+      ]
+    },
+    {
+      "id": "plan-task-11",
+      "task_type": "rest_day_logic_module",
+      "objective": "Implement the optional rest-day rostering logic as a separate module invoked by the roster generation algorithm when the toggle is enabled. The module must insert mandatory rest days based on: post-night-shift recovery (configurable minimum hours), and consecutive-shift limits (configurable maximum consecutive working days). The module must be safely bypassable when the toggle is off.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-10"
+      ],
+      "priority": 55,
+      "constraints": {
+        "togglable": true,
+        "configurable_criteria": [
+          "post_night_shift_recovery_hours",
+          "max_consecutive_shifts"
+        ]
+      },
+      "artifact_targets": [
+        "rest_day_logic_module"
+      ]
+    },
+    {
+      "id": "plan-task-12",
+      "task_type": "roster_calendar_integration",
+      "objective": "Wire together the roster generation module, EWTD engine, rest-day logic, and calendar view. Trigger roster generation on demand (Generate Roster button), update the calendar view reactively, display all EWTD violation flags inline on the calendar and in a dedicated violations summary panel. Ensure the calendar correctly renders all three shift types with distinct visual styles.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-8",
+        "plan-task-10",
+        "plan-task-11"
+      ],
+      "priority": 60,
+      "constraints": {
+        "violation_display": "inline on calendar cell and in summary panel",
+        "shift_type_visual_distinction": true
+      },
+      "artifact_targets": [
+        "integrated_roster_calendar_view"
+      ]
+    },
+    {
+      "id": "plan-task-13",
+      "task_type": "export_print_module",
+      "objective": "Implement export and print functionality: (1) browser print dialog producing a clean, human-readable PDF-ready layout via CSS @media print rules, (2) CSV export of the current roster (staff \u00d7 date grid with shift codes), (3) downloadable self-contained HTML export of the roster view. All exports must include all roster data without loss. Export must not require any server-side processing.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-12"
+      ],
+      "priority": 65,
+      "constraints": {
+        "no_server_required": true,
+        "formats": [
+          "PDF via print dialog",
+          "CSV download",
+          "HTML download"
+        ],
+        "no_data_loss": true
+      },
+      "artifact_targets": [
+        "export_print_module"
+      ]
+    },
+    {
+      "id": "plan-task-14",
+      "task_type": "in_page_instructions",
+      "objective": "Write and implement a comprehensive in-page instructions/help section within the HTML file. The instructions must enable a first-time administrator to: configure the staff list, set per-member constraints, select and configure shift types, enable/disable rest-day logic, generate a compliant roster, interpret EWTD violation flags, and export or print the roster \u2014 all without reference to any external documentation.",
+      "assigned_role": "pm",
+      "dependency_ids": [
+        "plan-task-12",
+        "plan-task-13"
+      ],
+      "priority": 70,
+      "constraints": {
+        "self_contained_in_html": true,
+        "no_external_docs_required": true,
+        "must_cover_all_major_workflows": true
+      },
+      "artifact_targets": [
+        "in_page_help_section"
+      ]
+    },
+    {
+      "id": "plan-task-15",
+      "task_type": "cross_browser_compatibility_review",
+      "objective": "Review and test the complete HTML file for compatibility across current stable Chrome, Firefox, and Edge. Identify and resolve any JavaScript or CSS incompatibilities. Verify that all features (roster generation, calendar navigation, localStorage persistence, export) function identically across all three browsers, including when the file is opened directly from the filesystem and when served at a path URL.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-13",
+        "plan-task-14"
+      ],
+      "priority": 75,
+      "constraints": {
+        "browsers": [
+          "Chrome stable",
+          "Firefox stable",
+          "Edge stable"
+        ],
+        "test_file_protocol": true,
+        "test_path_url": true,
+        "no_root_relative_paths": true
+      },
+      "artifact_targets": [
+        "cross_browser_test_report"
+      ]
+    },
+    {
+      "id": "plan-task-16",
+      "task_type": "performance_validation",
+      "objective": "Validate roster generation performance: benchmark the algorithm with a dataset of exactly 50 staff members over a 17-week reference period and confirm total generation time (including EWTD checking and rest-day logic) remains under 5 seconds in all three target browsers. Profile and optimise any bottlenecks identified. Document benchmark results.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-12"
+      ],
+      "priority": 72,
+      "constraints": {
+        "max_runtime_ms": 5000,
+        "test_params": {
+          "staff_count": 50,
+          "reference_period_weeks": 17
+        }
+      },
+      "artifact_targets": [
+        "performance_benchmark_report"
+      ]
+    },
+    {
+      "id": "plan-task-17",
+      "task_type": "ewtd_compliance_test_suite",
+      "objective": "Design and execute a comprehensive test suite for the EWTD compliance engine. Tests must cover: correct detection of 48-hour average week violations, correct detection of sub-11-hour rest gaps, correct detection of missing 20-minute breaks, correct detection of missing weekly rest days, accurate violation messages naming specific staff, dates and rules, and correct zero-violation output for a fully compliant roster.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-9",
+        "plan-task-12"
+      ],
+      "priority": 72,
+      "constraints": {
+        "test_coverage": [
+          "48h_average_week",
+          "11h_rest_gap",
+          "20min_break",
+          "weekly_rest_day",
+          "violation_message_accuracy",
+          "zero_violation_case"
+        ]
+      },
+      "artifact_targets": [
+        "ewtd_compliance_test_report"
+      ]
+    },
+    {
+      "id": "plan-task-18",
+      "task_type": "localstorage_persistence_validation",
+      "objective": "Validate that staff list configuration and roster data persist correctly across browser sessions. Tests must confirm: data survives a full browser close/reopen cycle, all per-member constraints are correctly restored, shift configuration is restored, the region setting is restored, and corrupted or missing localStorage data is handled gracefully without crashing the application.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-5",
+        "plan-task-6",
+        "plan-task-7"
+      ],
+      "priority": 73,
+      "constraints": {
+        "test_scenarios": [
+          "close_reopen_cycle",
+          "corrupt_data_graceful_handling",
+          "missing_data_graceful_handling"
+        ]
+      },
+      "artifact_targets": [
+        "persistence_test_report"
+      ]
+    },
+    {
+      "id": "plan-task-19",
+      "task_type": "final_integration_qa",
+      "objective": "Execute end-to-end integration testing of the complete single HTML file deliverable. Validate all acceptance criteria: single-file operation, no external requests at runtime, correct path-URL serving, all shift types rendered and calculated correctly, public holidays correctly applied, staff CRUD without reload, EWTD violations flagged correctly, export/print without data loss, rest-day logic toggling, and in-page instructions completeness. Produce a signed-off QA acceptance report.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-15",
+        "plan-task-16",
+        "plan-task-17",
+        "plan-task-18",
+        "plan-task-14"
+      ],
+      "priority": 80,
+      "constraints": {
+        "acceptance_criteria_coverage": "100%",
+        "deliverable_format": "single HTML file"
+      },
+      "artifact_targets": [
+        "qa_acceptance_report"
+      ]
+    },
+    {
+      "id": "plan-task-20",
+      "task_type": "deliverable_packaging_and_handoff",
+      "objective": "Package the final validated single HTML file as the project deliverable. Confirm the file passes all constraints: fully self-contained, no external network requests, works from filesystem and path URL, all CSS/JS inlined, no root-relative paths, no npm artifacts. Produce a handoff summary document listing all implemented features, known limitations, and future enhancement suggestions.",
+      "assigned_role": "coordinator",
+      "dependency_ids": [
+        "plan-task-19"
+      ],
+      "priority": 90,
+      "constraints": {
+        "single_file_only": true,
+        "no_build_artifacts": true
+      },
+      "artifact_targets": [
+        "final_html_deliverable",
+        "handoff_summary"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from_id": "plan-task-1",
+      "to_id": "plan-task-2",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-1",
+      "to_id": "plan-task-4",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-3",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-5",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-6",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-7",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-10",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-6",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-7",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-5",
+      "to_id": "plan-task-6",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-5",
+      "to_id": "plan-task-7",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-9",
+      "to_id": "plan-task-10",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-10",
+      "to_id": "plan-task-11",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-10",
+      "to_id": "plan-task-16",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-8",
+      "to_id": "plan-task-12",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-11",
+      "to_id": "plan-task-12",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-13",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-17",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-9",
+      "to_id": "plan-task-17",
+      "type": "informs"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-16",
+      "type": "informs"
+    },
+    {
+      "from_id": "plan-task-13",
+      "to_id": "plan-task-14",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-14",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-5",
+      "to_id": "plan-task-18",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-6",
+      "to_id": "plan-task-18",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-7",
+      "to_id": "plan-task-18",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-13",
+      "to_id": "plan-task-15",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-14",
+      "to_id": "plan-task-15",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-15",
+      "to_id": "plan-task-19",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-16",
+      "to_id": "plan-task-19",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-17",
+      "to_id": "plan-task-19",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-18",
+      "to_id": "plan-task-19",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-14",
+      "to_id": "plan-task-19",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-19",
+      "to_id": "plan-task-20",
+      "type": "blocks"
+    }
+  ]
+}

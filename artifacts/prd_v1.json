@@ -1,0 +1,277 @@
+{
+  "artifact_type": "prd",
+  "version": "1.0",
+  "title": "Medical Rostering Tool \u2014 EWTD-Compliant Single-File Web Application",
+  "overview": "A fully self-contained, single-file HTML/CSS/JS web application that enables healthcare administrators to build European Working Time Directive (EWTD) compliant medical rosters. The tool runs entirely in the browser with no server, build pipeline, or external dependencies. It supports a configurable staff list with per-member constraints, three shift-type configurations, a navigable monthly calendar view with bundled public holidays, automated EWTD compliance checking, optional rest-day insertion logic, and export to PDF or downloadable CSV/HTML. All data is persisted locally via localStorage and no personal data leaves the browser.",
+  "objectives": [
+    "Deliver a single self-contained HTML file with all CSS and JavaScript inlined that runs correctly from any file path in any current stable release of Chrome, Firefox, or Edge with no internet connection, server, or build step required.",
+    "Implement a full monthly calendar view navigable forward and backward across months, with weekends and bundled regional public holidays visually distinguished and accounted for during roster generation.",
+    "Support the three primary shift configurations: 24-hour rolling shifts, 12-hour split shifts (day 09:00\u201321:00 / night 21:00\u201309:00), and optionally sub-divided day portions (09:00\u201313:00, 13:00\u201317:00, 17:00\u201321:00).",
+    "Enable administrators to configure a staff list of up to 50 members with per-member constraints (absence dates, leave periods, shift-type restrictions, maximum contracted hours, EWTD opt-out flag) without any page reload.",
+    "Implement and enforce all four core EWTD compliance rules \u2014 48-hour average weekly cap over the 17-week reference period, minimum 11-hour inter-shift rest, minimum 20-minute in-shift break, at least one rest day per week \u2014 and surface every violation with specific details.",
+    "Provide a semi-automatic roster generation algorithm that proposes a compliant roster within 5 seconds for up to 50 staff over a 17-week reference period, which administrators can then manually adjust.",
+    "Bundle public holiday data statically for supported regions (defaulting to England and Wales) with runtime region selection; no external API calls permitted.",
+    "Persist staff list and roster configuration across sessions via localStorage with no data transmitted externally and no analytics or telemetry.",
+    "Enable export and printing of the completed roster as a PDF (via browser print dialog) or as a downloadable HTML/CSV file without data loss.",
+    "Include sufficient in-page usage instructions so that a first-time user can configure staff, select shift types, and produce a compliant roster without any external documentation."
+  ],
+  "user_stories": [
+    {
+      "id": "US-001",
+      "as_a": "healthcare administrator",
+      "i_want": "to open a single HTML file in my browser and use the rostering tool immediately",
+      "so_that": "I do not need to install software, run a server, or have an internet connection",
+      "acceptance_criteria": [
+        "The file opens and is fully functional when launched via file:// protocol or served at any path URL (e.g. /tools/roster.html).",
+        "No requests are made to external URLs at any point during normal operation.",
+        "All CSS and JavaScript are inlined within the single HTML file; no external stylesheets or scripts are loaded.",
+        "The tool is verified functional in current stable Chrome, Firefox, and Edge."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-002",
+      "as_a": "first-time administrator",
+      "i_want": "to read clear usage instructions directly on the page",
+      "so_that": "I can configure staff, choose shift types, and generate a compliant roster without consulting any external documentation",
+      "acceptance_criteria": [
+        "An in-page instructions section is visible and accessible without leaving the page.",
+        "Instructions cover: adding/editing/removing staff, setting per-member constraints, selecting a shift type, running the roster generator, reviewing EWTD compliance results, and exporting the roster.",
+        "Instructions are understandable by a non-technical user familiar with medical rostering terminology.",
+        "No external links are required to complete any workflow described in the instructions."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-003",
+      "as_a": "administrator",
+      "i_want": "to add, edit, and remove staff members with per-member constraints",
+      "so_that": "the roster accurately reflects who is actually available and under what conditions",
+      "acceptance_criteria": [
+        "Administrators can add a staff member by providing at least a name.",
+        "Each staff member record supports: name, absence/leave date ranges, shift-type restrictions, maximum contracted weekly hours, and an EWTD 48-hour opt-out flag.",
+        "Staff members can be edited and deleted without a page reload.",
+        "Changes are reflected immediately in the roster calendar and compliance checks.",
+        "The staff list supports up to 50 members without degraded UI performance."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-004",
+      "as_a": "administrator",
+      "i_want": "to select from three shift-type configurations",
+      "so_that": "the roster matches my department's operational pattern",
+      "acceptance_criteria": [
+        "Shift Type A: 24-hour rolling shifts (00:00\u201324:00, one staff member per slot per day).",
+        "Shift Type B: 12-hour split shifts \u2014 day (09:00\u201321:00) and night (21:00\u201309:00).",
+        "Shift Type C: Sub-divided day portions \u2014 morning (09:00\u201313:00), afternoon (13:00\u201317:00), evening (17:00\u201321:00), optionally combined with a night shift (21:00\u201309:00).",
+        "The shift type selection applies globally to the roster and can be changed before generation.",
+        "Each shift type's hours are used accurately in all EWTD compliance calculations."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-005",
+      "as_a": "administrator",
+      "i_want": "to view a full monthly calendar with weekends and public holidays highlighted",
+      "so_that": "I can understand shift distribution across the working and non-working days of each month",
+      "acceptance_criteria": [
+        "The calendar displays a full calendar month grid (Monday\u2013Sunday layout).",
+        "Weekends (Saturday and Sunday) are visually distinguished from weekdays.",
+        "Public holidays for the selected region are marked with a clear visual indicator.",
+        "The calendar can be navigated forward and backward one month at a time.",
+        "The calendar updates to show assigned shifts when a roster has been generated."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-006",
+      "as_a": "administrator",
+      "i_want": "to select a regional public holiday schedule from bundled options",
+      "so_that": "the tool correctly identifies non-working days for my jurisdiction without requiring an internet connection",
+      "acceptance_criteria": [
+        "At least the following regions are bundled: England & Wales, Scotland, Northern Ireland.",
+        "The default region on first use is England & Wales.",
+        "Public holiday data is embedded statically in the HTML file; no external API calls are made.",
+        "Selecting a different region immediately updates the calendar and affects roster generation.",
+        "Public holiday dates are current for the years covered by the configurable roster window."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-007",
+      "as_a": "administrator",
+      "i_want": "to generate a proposed EWTD-compliant roster automatically",
+      "so_that": "I have a valid starting point that I can review and adjust rather than building a roster manually from scratch",
+      "acceptance_criteria": [
+        "Clicking a 'Generate Roster' action produces a proposed shift assignment covering the configured period.",
+        "Generation completes in under 5 seconds for up to 50 staff over a 17-week reference period.",
+        "The generated roster respects all per-member constraints (absence dates, shift restrictions, max hours, opt-out status).",
+        "The generated roster avoids EWTD violations wherever possible; any unavoidable violations are flagged.",
+        "Generation is semi-automatic: the administrator can manually override any assignment after generation."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-008",
+      "as_a": "administrator",
+      "i_want": "the tool to check and display all EWTD compliance violations",
+      "so_that": "I can identify and resolve every rule breach before publishing the roster",
+      "acceptance_criteria": [
+        "The following rules are checked: (1) 48-hour average working week over the 17-week reference period per staff member (unless opted out); (2) minimum 11-hour rest between consecutive shifts; (3) minimum 20-minute in-shift break for shifts exceeding 6 hours; (4) at least one rest day per 7-day period.",
+        "Each violation is displayed with: the affected staff member's name, the specific rule breached, and the relevant shift(s) or dates.",
+        "A compliance summary panel shows total violation count and whether the roster is fully compliant.",
+        "Compliance is re-evaluated whenever any assignment or staff constraint is changed.",
+        "A fully compliant roster shows a clear 'No violations found' status."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-009",
+      "as_a": "administrator",
+      "i_want": "to manually adjust shift assignments on the calendar after generation",
+      "so_that": "I can correct violations, accommodate last-minute changes, and finalise the roster to my satisfaction",
+      "acceptance_criteria": [
+        "Each calendar cell showing a shift assignment is editable inline (e.g. click to change assignee or remove assignment).",
+        "Manual overrides are reflected immediately in the compliance check output.",
+        "The administrator can assign a shift to any eligible staff member or leave a slot unassigned.",
+        "No page reload is required for any edit operation."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-010",
+      "as_a": "administrator",
+      "i_want": "to export or print the finalised roster",
+      "so_that": "I can share it with staff and keep a record outside the browser",
+      "acceptance_criteria": [
+        "A 'Print / Save as PDF' action triggers the browser's print dialog with a print-optimised stylesheet that renders the roster legibly.",
+        "A 'Download CSV' action generates a CSV file containing all shift assignments with columns for date, shift type, start time, end time, and assigned staff member.",
+        "A 'Download HTML' action generates a standalone HTML file rendering the complete roster without requiring the full application.",
+        "No data is lost or truncated in any export format.",
+        "Export functions operate entirely client-side with no server involvement."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-011",
+      "as_a": "administrator",
+      "i_want": "my staff list and roster configuration to be saved automatically",
+      "so_that": "I do not need to re-enter data every time I open the tool",
+      "acceptance_criteria": [
+        "Staff list, per-member constraints, shift-type selection, regional holiday setting, and current roster assignments are saved to localStorage after every change.",
+        "On page load, the tool restores all saved data automatically.",
+        "No data is sent to any server or third-party service.",
+        "A 'Clear all data' option is available to reset localStorage to defaults."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-012",
+      "as_a": "administrator",
+      "i_want": "to enable optional automatic rest-day insertion",
+      "so_that": "the tool enforces mandatory recovery periods without me having to track them manually",
+      "acceptance_criteria": [
+        "A toggle enables or disables the rest-day insertion feature globally.",
+        "When enabled, the tool automatically inserts rest days after configurable criteria are met (e.g. following a night shift, after N consecutive shifts).",
+        "Rest-day criteria are configurable (minimum: post-night-shift rest, consecutive-shift limit).",
+        "Automatically inserted rest days are visually distinguished from manually assigned rest days.",
+        "Disabling the toggle removes automatically inserted rest days from the proposal without affecting manually set days off."
+      ],
+      "priority": "should"
+    },
+    {
+      "id": "US-013",
+      "as_a": "administrator",
+      "i_want": "to mark individual staff members as having opted out of the 48-hour EWTD weekly average cap",
+      "so_that": "the compliance checker does not incorrectly flag those members as violating the cap",
+      "acceptance_criteria": [
+        "Each staff member record includes an opt-out checkbox/flag.",
+        "When a staff member is marked as opted out, the 48-hour average weekly cap rule is not applied to them in compliance checks.",
+        "All other EWTD rules (minimum rest, breaks, rest day) continue to apply regardless of opt-out status.",
+        "The opt-out status is saved with the staff record in localStorage."
+      ],
+      "priority": "should"
+    },
+    {
+      "id": "US-014",
+      "as_a": "administrator",
+      "i_want": "the calendar view to span and be configurable for a 17-week reference period",
+      "so_that": "EWTD compliance calculations use the correct statutory reference window",
+      "acceptance_criteria": [
+        "The administrator can set a start date for the 17-week reference period.",
+        "The calendar supports navigation across all weeks within the reference period.",
+        "EWTD 48-hour average calculations are computed over exactly 17 weeks (the reference period).",
+        "The reference period start date is saved in localStorage."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-015",
+      "as_a": "administrator",
+      "i_want": "the tool to use only relative asset paths",
+      "so_that": "it works correctly when served at any path URL, not just the root",
+      "acceptance_criteria": [
+        "No root-relative paths (e.g. /images/..., /scripts/...) appear anywhere in the HTML, CSS, or JavaScript.",
+        "All resources are either inlined or referenced with relative paths.",
+        "The file loads and operates correctly when accessed at a path such as /tools/roster.html."
+      ],
+      "priority": "must"
+    }
+  ],
+  "constraints": [
+    "The deliverable must be a single self-contained HTML file with all CSS and JavaScript inlined; no npm build pipeline, bundler, or external runtime dependencies are permitted.",
+    "No external database, authentication system, or backend API may be used at any point in the tool's operation.",
+    "No third-party CDN libraries may be loaded at runtime; all logic must work fully offline once the file is downloaded.",
+    "Public holiday data for supported regions must be bundled statically within the HTML file; no external API calls for holiday information are permitted.",
+    "The tool must not store or transmit any personal staff data outside the user's own browser (localStorage only); no analytics or telemetry of any kind.",
+    "The tool must function correctly when served at a path URL (e.g. /tools/roster.html); no root-relative asset paths are permitted.",
+    "The roster generation algorithm must complete within 5 seconds for rosters covering up to 50 staff members over a 17-week reference period.",
+    "The tool must be compatible with current stable releases of Chrome, Firefox, and Edge.",
+    "Maximum supported staff list size is 50 members; performance beyond this is out of scope.",
+    "The EWTD reference period for the 48-hour average calculation is 17 weeks."
+  ],
+  "assumptions": [
+    {
+      "assumption": "Target jurisdiction for public holidays",
+      "default": "England and Wales (UK) public holiday schedule; user-selectable at runtime from a bundled set of regional options including at minimum England & Wales, Scotland, and Northern Ireland.",
+      "evidence_tier": "project-charter"
+    },
+    {
+      "assumption": "Maximum number of staff members supported",
+      "default": "Up to 50 staff members per roster; performance beyond this threshold is not guaranteed and is out of scope.",
+      "evidence_tier": "project-charter"
+    },
+    {
+      "assumption": "Roster generation mode",
+      "default": "Semi-automatic: the tool proposes a compliant roster that the administrator can manually adjust and override before finalising.",
+      "evidence_tier": "project-charter"
+    },
+    {
+      "assumption": "Staff opt-out of the 48-hour EWTD weekly average cap",
+      "default": "No opt-out assumed by default; all staff are subject to the 48-hour average limit unless individually marked as opted-out within the tool.",
+      "evidence_tier": "project-charter"
+    },
+    {
+      "assumption": "In-shift break rule applicability threshold",
+      "default": "The 20-minute minimum in-shift break applies to any shift exceeding 6 hours in duration, consistent with EWTD Article 4.",
+      "evidence_tier": "inferred-from-directive"
+    },
+    {
+      "assumption": "Night shift definition for rest-day insertion logic",
+      "default": "A night shift is any shift that includes hours between 21:00 and 09:00, consistent with the 12-hour split shift definition in the directive.",
+      "evidence_tier": "inferred-from-directive"
+    },
+    {
+      "assumption": "Roster period scope",
+      "default": "The tool supports configuring a roster for a minimum of one full calendar month up to the full 17-week EWTD reference period.",
+      "evidence_tier": "inferred-from-directive"
+    },
+    {
+      "assumption": "Sub-divided day portions apply only to day hours",
+      "default": "When Shift Type C is selected, the sub-divided portions (09:00\u201313:00, 13:00\u201317:00, 17:00\u201321:00) cover only daytime hours; a separate night shift slot (21:00\u201309:00) may be optionally included.",
+      "evidence_tier": "project-charter"
+    }
+  ],
+  "open_questions": []
+}

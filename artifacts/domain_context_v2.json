@@ -1,0 +1,85 @@
+{
+  "artifact_type": "domain_context",
+  "domain": "European Working Time Directive (EWTD) compliant medical staff rostering \u2014 browser-based single-page scheduling tool",
+  "version": "1.1",
+  "market_context": "Hospital rostering is a mature, heavily regulated niche dominated by enterprise SaaS platforms (Allocate HealthRoster, Patchwork Health, Rotageek) aimed at large NHS trusts. Smaller departments, GP practices, locum agencies, and private clinics frequently rely on spreadsheets due to cost and complexity barriers. There is clear, unmet demand for a free, fully offline-capable, self-contained tool that performs rigorous EWTD compliance checking without vendor lock-in, subscription fees, or data leaving the user's own device. The proposed tool fills this gap directly and is positioned as a practical aid for rota coordinators, clinical leads, and practice managers.",
+  "key_players": [
+    "Allocate Software / HealthRoster \u2014 UK/Europe market leader for NHS e-rostering; primary benchmark for feature expectations",
+    "Patchwork Health \u2014 NHS rota, leave, and locum management SaaS; strong on mobile and real-time alerts",
+    "Rotageek \u2014 cloud-based healthcare rota optimisation with AI scheduling suggestions",
+    "HealthRota \u2014 e-rostering and job planning platform focused on NHS job-planning workflows",
+    "BMA (British Medical Association) \u2014 publishes EWTD guidance, junior doctor contracts, and opt-out agreement templates",
+    "NHS Employers \u2014 publishes 'Rota Rules at a Glance' reference card widely used by UK rota coordinators",
+    "HSE Ireland \u2014 publishes NCHD EWTD compliance circulars (HR028-2017) and monitoring frameworks",
+    "Guardian of Safe Working Hours (NHS England) \u2014 trust-level nominated role responsible for monitoring EWTD compliance; a key end-user persona for this tool"
+  ],
+  "regulations": [
+    "EU Directive 2003/88/EC \u2014 European Working Time Directive; sets 48 h/week average cap, minimum 11 h daily rest, minimum 24 h weekly rest, minimum 20-minute break per 6 consecutive hours",
+    "ECJ ruling C-303/98 (SIMAP) and C-151/02 (Jaeger): all on-call time spent at the employer's premises counts as working time in full, regardless of whether the worker is active or resting",
+    "UK Working Time Regulations 1998 (SI 1998/1833) \u2014 domestic mirror of EWTD, remains fully in force post-Brexit; NHS is the primary regulated employer",
+    "NHS England Junior Doctor Contract 2016 (BMA/NHSE agreement): maximum 72 hours in any 168-hour rolling window for trainees; minimum 8-hour rest between shifts (stricter than EWTD's 11 h in some interpretations \u2014 the 11 h EWTD minimum applies as a floor)",
+    "Ireland HSE Circular HR028-2017: EWTD compliance for NCHDs (Non-Consultant Hospital Doctors); prohibits split shifts; mandates handover time is counted as working time; reference period is 26 weeks",
+    "Article 22 of Directive 2003/88/EC \u2014 individual opt-out from the 48 h/week average cap; rest-period minimums (daily, weekly) are non-negotiable and cannot be waived even with an opt-out"
+  ],
+  "terminology": {
+    "EWTD": "European Working Time Directive (2003/88/EC) \u2014 the primary regulation governing maximum working hours and minimum rest periods for all EU workers, including doctors",
+    "Reference period": "The time window over which the 48 h/week average is calculated; 26 weeks (approximately 17 weeks for the rolling window used in NHS junior doctor contracts) is the standard for medical staff; the tool uses a configurable reference period defaulting to 17 weeks",
+    "48-hour average cap": "Maximum average working time of 48 hours per week, measured over the reference period \u2014 not a per-week hard cap; weeks above 48 h are legal if earlier weeks bring the rolling average down",
+    "Minimum daily rest": "At least 11 consecutive hours of rest in every 24-hour period; this is absolute and cannot be opted out of",
+    "Minimum weekly rest": "At least 24 hours of uninterrupted rest in every 7-day period, or 48 hours in every 14-day period; must be scheduled and visible in the roster",
+    "In-shift break": "Minimum 20-minute uninterrupted break for any shift exceeding 6 consecutive hours; must be noted/flagged in the roster UI",
+    "On-call": "A period in which a worker is required to be available at the workplace; counts as full working time under SIMAP/Jaeger rulings regardless of activity level",
+    "Opt-out": "A written individual agreement allowing a specific worker to exceed the 48 h/week average cap; does not waive rest-period minimums; must be stored per staff member in the tool",
+    "24-hour rolling shift": "A continuous duty period (e.g. 08:00 day 1 to 08:00 day 2, or midnight to midnight); requires a minimum 11-hour rest period immediately after before the next duty can legally begin",
+    "12-hour day shift": "A shift spanning 09:00\u201321:00; permits same-doctor rostering on a night shift starting 21:00 the same day ONLY if the preceding rest gap is \u2265 11 hours (i.e. they were off since at least 10:00 that morning)",
+    "12-hour night shift": "A shift spanning 21:00\u201309:00; the earliest legal subsequent shift start is 20:00 the following evening (11-hour gap), so back-to-back day\u2013night is generally impermissible",
+    "Sub-divided day shift": "A single calendar day split into shorter portions (e.g. 09:00\u201313:00, 13:00\u201317:00, 17:00\u201321:00); each portion must be assigned to a different staff member or separated by adequate rest to comply with EWTD \u2014 assigning consecutive sub-portions to one doctor requires rest-gap verification",
+    "Compensatory rest": "Equivalent rest owed when a scheduled minimum rest period was unavoidably missed; must be provided at the earliest practicable opportunity and should be flagged as a 'rest debt' in the tool",
+    "Rota / Roster": "The complete schedule of staff shift assignments over the reference period; 'rota' is the standard UK/Irish term",
+    "NCHD": "Non-Consultant Hospital Doctor (Ireland) \u2014 the grade most subject to HSE EWTD monitoring requirements",
+    "Handover period": "Time at shift boundaries for clinical handover; counts as working time; typically 15\u201330 minutes and should be configurable in shift duration settings",
+    "Bank / Public holiday": "A statutory non-working day; shifts on these days must be allocated fairly across the team; an unequal distribution is a common employment grievance",
+    "Guardian of Safe Working Hours": "NHS England designated role or nominated person responsible for monitoring EWTD compliance and reviewing exception reports within a trust"
+  },
+  "key_findings": [
+    "The EWTD 48 h/week cap is an average over the reference period (typically 26 weeks; NHS trainees often use a 17-week rolling period). The tool must aggregate total contracted + actual hours per staff member across the full configured reference period and warn when the running average approaches or exceeds 48 h/week.",
+    "Minimum 11 consecutive hours of rest between any two duty periods is an absolute, non-waivable requirement. The roster generation algorithm must enforce this as a hard constraint: if shift A ends at time T, the next shift for that staff member cannot start before T + 11 hours.",
+    "A 24-hour shift (e.g. 08:00\u201308:00) consumes the full 11-hour rest period and keeps a doctor unavailable until 19:00 the following day, preventing a same-evening return. The UI should visually block any overlapping or too-close assignment.",
+    "After a 12-hour night shift (21:00\u201309:00), the earliest legal next shift start is 20:00 the same evening (11 h after 09:00 finish). In practice, rota coordinators treat this as 'one night off minimum'; the tool should flag if consecutive nights are assigned without a rest day.",
+    "Minimum 24 hours uninterrupted rest per 7-day period (or 48 h per 14-day period) must be guaranteed per staff member. The algorithm must check each rolling 7-day window for every staff member and surface violations.",
+    "20-minute in-shift break must be provided for any shift exceeding 6 consecutive hours. For the sub-divided day option (e.g. 4-hour blocks), consecutive assignment of two blocks to the same doctor without a break triggers this requirement \u2014 the tool should prompt the administrator.",
+    "Public holiday allocation: maintaining a running per-staff-member tally of bank/public holiday shifts worked is best practice and reduces grievance risk. The tool should display a running holiday-shift balance alongside the roster.",
+    "Sub-divided day portions (09:00\u201313:00, 13:00\u201317:00, 17:00\u201321:00): assigning all three consecutive portions to one doctor creates a 12-hour shift; two consecutive portions create a 8-hour shift. Each is valid under EWTD provided the daily rest requirement is met at both ends. The tool must calculate total hours correctly regardless of how many sub-portions are chained.",
+    "Individual opt-out (Article 22): a staff member with a signed opt-out may legally exceed the 48 h/week average but cannot waive the 11-hour daily rest or 24-hour weekly rest. The tool must flag this per-member and still enforce rest constraints for opted-out workers.",
+    "Public holidays by default jurisdiction (England and Wales): 8 fixed public holidays per year \u2014 New Year's Day, Good Friday, Easter Monday, Early May Bank Holiday, Spring Bank Holiday, Summer Bank Holiday, Christmas Day, Boxing Day. The tool bundles these statically (hardcoded by year) and allows runtime selection of alternative regional sets (Scotland: 9; Northern Ireland: 10; Ireland: 10; configurable manual input for other jurisdictions). No external API calls are required or permitted.",
+    "Hours arithmetic for shift configurations: a 24-hour shift = 24 h; 12-hour day = 12 h; 12-hour night = 12 h; each 4-hour sub-portion = 4 h. Handover time (configurable, default 0 \u2014 administrator may add 15 or 30 minutes) is added to each shift's duration for compliance calculations.",
+    "UK post-Brexit: Working Time Regulations 1998 (SI 1998/1833) mirrors EWTD and remains the operative domestic law. The NHS junior-doctor contract (2016 BMA/NHSE) adds the stricter 72-hour maximum in any 168-hour rolling window for trainees \u2014 the tool should optionally apply this tighter cap when the 'NHS trainee contract' mode is selected.",
+    "Ireland HSE Circular HR028-2017 specifically prohibits split shifts for NCHDs (two separate duty periods in one calendar day). When Irish HSE compliance mode is selected, the tool must reject same-day assignments to the same doctor with a mid-day gap.",
+    "Fair-distribution scoring: unequal distribution of weekend shifts, night shifts, and bank holiday shifts is the most common source of rota disputes. The tool must display a distribution summary table (nights worked, weekends worked, bank holidays worked, total hours) for each staff member to enable the administrator to balance the roster.",
+    "Performance requirement: roster generation for up to 50 staff over a 17-week (119-day) reference period must complete within 5 seconds in a modern browser. A constraint-satisfaction approach with greedy initial assignment and iterative repair is the appropriate algorithm family; exhaustive backtracking over 50 \u00d7 119 assignments would be too slow.",
+    "Data persistence: all staff lists, per-member constraints (absence dates, leave periods, opted-out status, shift restrictions, contracted hours), and saved roster configurations must be stored in browser localStorage. No data leaves the user's browser; no analytics or telemetry of any kind is permitted.",
+    "Export and print: the roster must be exportable as a downloadable HTML or CSV file and printable as a PDF via the browser's native print dialog. The export must include all shift assignments, staff names, dates, public holiday markers, and any flagged EWTD violations."
+  ],
+  "implementation_guidance": {
+    "hard_constraints": [
+      "Gap between end of shift N and start of shift N+1 for same staff member must be \u2265 11 hours",
+      "Each staff member must have \u2265 24 hours uninterrupted rest in every rolling 7-day window",
+      "Running average weekly hours over the configured reference period must be \u2264 48 h (or unlimited for opted-out staff, but rest constraints still apply)",
+      "No shift assignment on dates marked as personal absence or leave for that staff member",
+      "Respect per-member shift-type restrictions (e.g. 'day shifts only', 'no 24-hour shifts')",
+      "Respect per-member maximum contracted hours cap"
+    ],
+    "soft_constraints": [
+      "Minimise variance in total hours worked across staff members",
+      "Minimise variance in night shifts, weekend shifts, and public holiday shifts assigned per staff member",
+      "Avoid scheduling a staff member for more than N consecutive shifts without a rest day (N configurable, default 5)",
+      "After a night shift, prefer to schedule \u2265 1 rest day before the next day shift"
+    ],
+    "violation_reporting": "Every EWTD violation detected must be surfaced in-UI with: (a) the staff member's name, (b) the specific dates/shifts involved, (c) the rule breached (e.g. 'Minimum 11-hour rest not met: Dr Smith shift ends 09:00 on 12 Mar, next shift starts 18:00 on 12 Mar \u2014 gap is 9 hours, minimum is 11 hours'), and (d) a severity indicator (hard violation vs. soft preference breach).",
+    "public_holiday_data": "Bundle hardcoded public holiday dates for England & Wales, Scotland, Northern Ireland, and Ireland for at least the years 2024\u20132027. Allow the administrator to select the applicable region at runtime and to add/remove individual dates manually. No external API calls for holiday data are permitted.",
+    "shift_hour_calculations": "24-hour shift = 24 h; 12-hour day shift (09:00\u201321:00) = 12 h; 12-hour night shift (21:00\u201309:00) = 12 h; sub-divided portions default to 4 h each (09:00\u201313:00, 13:00\u201317:00, 17:00\u201321:00) but boundaries must be administrator-configurable. Add configurable handover time (default 0 minutes) to each shift duration for compliance calculations.",
+    "calendar_view": "The calendar must display at least one full calendar month, be navigable month-by-month in both directions, clearly mark weekends and public holidays, and overlay shift assignments per day with staff names. A separate reference-period summary view showing running weekly average hours per staff member is required alongside the calendar.",
+    "localStorage_schema": "Persist: staff list (name, contracted hours, shift restrictions, absence/leave dates, opt-out status), roster configuration (reference period start/end, shift type, public holiday region, rest-day toggle, sub-divided shift toggle), and saved roster assignments. Key prefix: 'medRoster_'."
+  },
+  "researcher_notes": "1. No authoritative pan-European revision to the core EWTD hours rules (48 h cap, 11 h rest, 24 h weekly rest) has been enacted since 2003/88/EC; the directive remains operative. Post-Brexit UK mirrors it via SI 1998/1833. 2. The NHS junior-doctor contract's 72-hour rolling window is an additional safeguard on top of EWTD \u2014 implement as an optional toggle. 3. For the static HTML deliverable, all public holiday data must be hardcoded; the Nager.Date API or any other external service must NOT be used (offline-first requirement is absolute). 4. The most common real-world rota problem is not hours calculation but fairness \u2014 the distribution summary table (nights, weekends, bank holidays, total hours per staff member) is the single most valuable feature for rota coordinators beyond basic EWTD checking. 5. Sub-divided day portions assigned to a single doctor in succession are legal under EWTD if the total hours stay within limits and rest gaps at the start and end of the day are maintained \u2014 the tool must support this and calculate hours correctly. 6. For performance with up to 50 staff \u00d7 119 days, avoid O(n\u00b2) constraint checks in the inner loop; pre-compute availability bitmaps per staff member and use bitwise operations for fast gap checking."
+}

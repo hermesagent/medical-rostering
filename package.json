@@ -1,0 +1,14 @@
+{
+  "name": "med-roster-tool",
+  "version": "0.1.0",
+  "description": "EWTD-compliant medical staff rostering tool — single-file SPA",
+  "type": "commonjs",
+  "scripts": {
+    "test:persistence": "node tests/persistence.test.js",
+    "test:ewtd": "node tests/ewtd_compliance_engine.test.js",
+    "test:rest-day": "node tests/rest_day_logic.test.js",
+    "test:roster": "node tests/roster_generator.test.js",
+    "test": "node tests/persistence.test.js && node tests/ewtd_compliance_engine.test.js && node tests/rest_day_logic.test.js"
+  },
+  "private": true
+}
